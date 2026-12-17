@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Rights Viewer</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* กล่องเนื้อหาหลัก จำกัดความกว้างและจัดกึ่งกลาง (เหมือน input/result) */
+    .content-area {
+      padding: 32px 32px 40px;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .header-logo {
+      width: 36px; height: 36px;
+      object-fit: contain; filter: brightness(0) invert(1);
+    }
+
+    /* ── Hero ด้านบน ── */
+    .guide-hero {
+      background: linear-gradient(135deg, #11264e, #245a9b);
+      color: #fff;
+      border-radius: 16px;
+      padding: 28px 30px;
+      margin-bottom: 28px;
+      box-shadow: 0 10px 26px rgba(27,58,107,.18);
+    }
+    .guide-kicker {
+      color: #f3cf7a; letter-spacing: .14em;
+      font-size: .72rem; font-weight: 700; margin-bottom: 8px;
+    }
+    .guide-hero h2 { font-size: 1.35rem; margin: 0 0 8px; }
+    .guide-hero p  { margin: 0; opacity: .88; line-height: 1.7; }
+
+    /* สารบัญลิงก์ไปแต่ละหัวข้อ */
+    .toc {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px;
+    }
+    .toc a {
+      color: #fff; text-decoration: none;
+      font-size: .85rem; font-weight: 600;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 999px; padding: 6px 14px;
+      transition: background .2s;
+    }
+    .toc a:hover { background: rgba(255,255,255,.22); }
+
+    .guide-section { margin-bottom: 36px; scroll-margin-top: 84px; }
+    .lead { color: var(--text-sub); line-height: 1.75; margin: -6px 0 18px; }
+
+    /* ── ขั้นตอนการใช้งาน ── */
+    .step-list { display: flex; flex-direction: column; gap: 14px; }
+    .step-card {
+      display: flex; gap: 16px; align-items: flex-start;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 8px rgba(27,58,107,0.06);
+    }
+    .step-num {
+      flex: 0 0 auto;
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--navy); color: #fff;
+      font-weight: 700; font-size: .9rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .step-body h3 { margin: 4px 0 6px; font-size: 1.02rem; color: var(--text-main); }
+    .step-body p  { margin: 0; color: var(--text-sub); line-height: 1.7; font-size: .93rem; }
+    .step-body ul { margin: 8px 0 0; padding-left: 20px; color: var(--text-sub); line-height: 1.7; font-size: .93rem; }
+
+    /* กล่องตัวอย่างข้อความ */
+    .example-box {
+      margin-top: 10px;
+      background: #F4F8FF;
+      border: 1px dashed rgba(35,80,160,0.35);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: .9rem; color: var(--text-main); line-height: 1.65;
+    }
+    .example-box b { color: var(--navy); }
+
+    /* ── ป้ายสถานะผลลัพธ์ ── */
+    .status-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px;
+    }
+    .status-item {
+      border-radius: 10px; padding: 12px 14px;
+      font-size: .88rem; line-height: 1.6; color: var(--text-sub);
+      border: 1px solid var(--border); background: #fff;
+    }
+    .status-item strong { display: block; margin-bottom: 4px; font-size: .92rem; }
+    .status-item.ok   { border-top: 3px solid #1D9E75; }
+    .status-item.ok strong   { color: #1D9E75; }
+    .status-item.check { border-top: 3px solid var(--gold); }
+    .status-item.check strong { color: #9A7A1C; }
+    .status-item.no   { border-top: 3px solid #8796AB; }
+    .status-item.no strong   { color: #5A6B82; }
+
+    /* ── AI ทำงานยังไง (flow 4 ขั้น) ── */
+    .ai-flow {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+      counter-reset: flow;
+    }
+    .flow-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--navy);
+      border-radius: 10px;
+      padding: 16px 14px;
+      position: relative;
+      box-shadow: 0 2px 6px rgba(27,58,107,0.06);
+    }
+    .flow-icon { font-size: 1.5rem; margin-bottom: 6px; }
+    .flow-card h4 { margin: 0 0 6px; font-size: .95rem; color: var(--navy); }
+    .flow-card p  { margin: 0; font-size: .86rem; color: var(--text-sub); line-height: 1.65; }
+    /* ลูกศรระหว่างการ์ด (เฉพาะจอกว้าง) */
+    .flow-card:not(:last-child)::after {
+      content: '→';
+      position: absolute; right: -11px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--gold); font-weight: 700; font-size: 1.1rem;
+      background: var(--surface); line-height: 1; padding: 2px 0;
+    }
+
+    /* เปรียบเทียบให้เห็นภาพ */
+    .analogy {
+      margin-top: 16px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--gold);
+      border-radius: 8px;
+      padding: 14px 18px;
+      color: var(--text-sub); line-height: 1.75; font-size: .93rem;
+    }
+    .analogy b { color: var(--text-main); }
+
+    /* ── ผู้ช่วยแนะนำระหว่างพิมพ์ (จำลองหน้าตา) ── */
+    .mock-suggest {
+      display: flex; gap: 8px; align-items: flex-start;
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #F4F8FF;
+      border: 1px solid rgba(35,80,160,0.25);
+      border-radius: 8px;
+      font-size: .88rem; color: var(--text-sub); line-height: 1.6;
+    }
+
+    /* ── ข้อควรรู้ ── */
+    .note-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .note-card {
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 16px;
+      font-size: .9rem; color: var(--text-sub); line-height: 1.7;
+    }
+    .note-card strong { display: block; color: var(--text-main); margin-bottom: 4px; }
+
+    /* ── คำถามที่พบบ่อย ── */
+    .faq details {
+      background: #fff; border: 1px solid var(--border);
+      border-radius: 10px; margin-bottom: 10px; overflow: hidden;
+    }
+    .faq summary {
+      cursor: pointer; padding: 14px 18px;
+      font-weight: 600; color: var(--text-main); font-size: .95rem;
+      list-style: none; display: flex; justify-content: space-between; gap: 12px;
+    }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: '+'; color: var(--navy); font-weight: 700; }
+    .faq details[open] summary::after { content: '–'; }
+    .faq details p {
+      margin: 0; padding: 0 18px 16px;
+      color: var(--text-sub); line-height: 1.75; font-size: .92rem;
+    }
+
+    .footer-actions { justify-content: center; }
+
+    @media (max-width: 720px) {
+      .ai-flow { grid-template-columns: 1fr 1fr; }
+      .flow-card:not(:last-child)::after { display: none; }
+      .status-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 576px) {
+      .content-area { padding: 20px 16px 32px; }
+      .guide-hero { padding: 22px 20px; }
+      .ai-flow, .note-list { grid-template-columns: 1fr; }
+      .step-card { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-header">
+    <a href="index.html">
+      <img src="logo.png" alt="Smart Rights Viewer" class="header-logo" />
+    </a>
+    <h1>คู่มือการใช้งาน</h1>
+    <div class="header-spacer"></div>
+  </div>
+
+  <div class="content-area">
+
+    <!-- Hero + สารบัญ -->
+    <section class="guide-hero">
+      <div class="guide-kicker">USER GUIDE</div>
+      <h2>ใช้งานง่าย แค่เล่าเรื่องของคุณ</h2>
+      <p>ระบบนี้ช่วยดูว่าคุณ <b>อาจมีสิทธิ</b> รับสวัสดิการจากรัฐอะไรบ้าง
+        โดยไม่ต้องกรอกแบบฟอร์มยาว ๆ แค่พิมพ์เล่าสถานะของตัวเองเป็นภาษาพูดธรรมดา
+        แล้วให้ AI ช่วยอ่านและเทียบกับข้อมูลสิทธิในระบบให้</p>
+      <nav class="toc">
+        <a href="#how-to">วิธีใช้งาน</a>
+        <a href="#how-ai">AI ทำงานยังไง</a>
+        <a href="#notes">ข้อควรรู้</a>
+        <a href="#faq">คำถามที่พบบ่อย</a>
+      </nav>
+    </section>
+
+    <!-- ── 1. วิธีใช้งาน ── -->
+    <section class="guide-section" id="how-to">
+      <div class="section-title">วิธีใช้งาน 4 ขั้นตอน</div>
+
+      <div class="step-list">
+
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h3>กด "เริ่มต้นใช้งาน" ที่หน้าแรก</h3>
+            <p>ระบบจะพาไปหน้ากรอกข้อมูล</p>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h3>พิมพ์ข้อมูลของคุณในช่องข้อความ</h3>
+            <p>พิมพ์เหมือนเล่าให้เจ้าหน้าที่ฟัง เช่น</p>
+            <ul>
+              <li>อายุ และสัญชาติ</li>
+              <li>ทำงานอยู่ไหม เป็นลูกจ้าง ทำอาชีพอิสระ หรือว่างงาน</li>
+              <li>มีประกันสังคมไหม (ถ้ารู้ว่ามาตราไหนก็บอกได้)</li>
+              <li>รายได้ต่อปีโดยประมาณ</li>
+              <li>มีบัตรคนพิการไหม มีลูกเล็กไหม ลูกอายุเท่าไร</li>
+            </ul>
+            <div class="example-box">
+              <b>ตัวอย่าง:</b> อายุ 65 ปี สัญชาติไทย ไม่มีงานทำ ไม่มีประกันสังคม
+              มีบัตรผู้พิการ และมีบุตรอายุ 4 ปี
+            </div>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h3>ดูคำแนะนำจากผู้ช่วยอัจฉริยะ (ไม่บังคับ)</h3>
+            <p>พอคุณหยุดพิมพ์สักครู่ ผู้ช่วยจะอ่านสิ่งที่พิมพ์ แล้วอาจแนะนำว่า
+              <b>ถ้าบอกเพิ่มอีกเรื่องหนึ่ง</b> ผลจะชัดขึ้น เช่น</p>
+            <div class="mock-suggest">
+              <span>💡</span>
+              <span>ลองเพิ่มว่าตอนนี้มีรายได้ต่อปีประมาณเท่าไร จะช่วยให้ดูสิทธิบัตรสวัสดิการแห่งรัฐได้แม่นขึ้น</span>
+            </div>
+            <p style="margin-top:10px;">จะเพิ่มตามหรือไม่ก็ได้ ไม่มีผลต่อการกดปุ่มตรวจสอบ
+              ถ้าข้อมูลครบแล้ว </p>
+          </div>
+        </div>
+
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h3>กด "ตรวจสอบสิทธิ" แล้วอ่านผล</h3>
+            <p>รอประมาณไม่กี่วินาทีถึงครึ่งนาที ระบบจะแสดงสิทธิที่เกี่ยวข้องกับคุณ แบ่งเป็น 3 กลุ่ม</p>
+            <div class="status-grid">
+              <div class="status-item ok">
+                <strong>อาจมีสิทธิ</strong>
+                ข้อมูลที่คุณบอกตรงกับเงื่อนไขของสิทธินี้
+              </div>
+              <div class="status-item check">
+                <strong>ต้องตรวจสอบเพิ่ม</strong>
+                น่าจะเกี่ยวข้อง แต่ยังขาดข้อมูลบางอย่าง ระบบจะบอกว่าต้องเช็คอะไร
+              </div>
+              <div class="status-item no">
+                <strong>ยังไม่น่ามีสิทธิ</strong>
+                จากที่บอกมา ยังไม่ตรงเงื่อนไข หรือเข้าข่ายข้อที่ทำให้ไม่ได้รับสิทธิ
+              </div>
+            </div>
+            <ul>
+              <li>แต่ละสิทธิจะบอก <b>ได้อะไร ใช้เอกสารอะไร ติดต่อที่ไหน</b> และลิงก์แหล่งข้อมูล</li>
+              <li>ถ้ามีสิทธิอื่นที่อาจเกี่ยวข้อง กด <b>"ดูรายการเพิ่มเติม"</b> เพื่อให้ AI สรุปเพิ่ม</li>
+              <li>กด <b>"พิมพ์ / บันทึก PDF"</b> หรือ <b>"คัดลอกผลลัพธ์"</b> เพื่อเก็บไว้ดูเพิ่มเติม</li>
+              <li>อยากแก้ข้อมูล กด <b>"ตรวจสอบอีกครั้ง"</b> ข้อความเดิมจะยังอยู่ให้แก้ต่อได้</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── 2. AI ทำงานยังไง ── -->
+    <section class="guide-section" id="how-ai">
+      <div class="section-title">AI ทำงานยังไง</div>
+      <p class="lead">เบื้องหลังมี AI ช่วยทำงาน 4 จังหวะ ตั้งแต่คุณกดปุ่มจนเห็นผล</p>
+
+      <div class="ai-flow">
+        <div class="flow-card">
+          <div class="flow-icon">📖</div>
+          <h4>1. อ่านและจับใจความ</h4>
+          <p>AI อ่านสิ่งที่คุณพิมพ์ ดูว่าเกี่ยวกับสวัสดิการรัฐไหม แล้วดึงเฉพาะข้อเท็จจริงสำคัญ เช่น อายุ งาน รายได้</p>
+        </div>
+        <div class="flow-card">
+          <div class="flow-icon">🔎</div>
+          <h4>2. ค้นหาสิทธิที่ใกล้เคียง</h4>
+          <p>ระบบเทียบ "ความหมาย" ของข้อความคุณกับข้อมูลสิทธิในฐานข้อมูล แล้วเรียงว่าสิทธิไหนเกี่ยวข้องที่สุด</p>
+        </div>
+        <div class="flow-card">
+          <div class="flow-icon">⚖️</div>
+          <h4>3. เทียบกับเงื่อนไข</h4>
+          <p>AI อ่านเงื่อนไขของแต่ละสิทธิจากฐานข้อมูล เทียบกับสถานะของคุณทีละข้อ แล้วจัดเป็น 3 กลุ่ม</p>
+        </div>
+        <div class="flow-card">
+          <div class="flow-icon">💬</div>
+          <h4>4. อธิบายเป็นภาษาง่าย</h4>
+          <p>สรุปเหตุผลเป็นภาษาไทยที่อ่านเข้าใจ พร้อมบอกว่ายังขาดข้อมูลอะไร และควรติดต่อที่ไหน</p>
+        </div>
+      </div>
+
+      <div class="analogy">
+        <b>เปรียบให้เห็นภาพ:</b> AI ในระบบนี้เหมือน <b>เจ้าหน้าที่ที่เปิดคู่มือสวัสดิการอ่านให้คุณ</b>
+        มันจะตอบเฉพาะจากข้อมูลสิทธิที่อยู่ในฐานข้อมูลของระบบเท่านั้น
+        ไม่แต่งเงื่อนไขขึ้นมาเอง และทุกสิทธิที่แสดงจะมีแหล่งข้อมูลอ้างอิงกำกับเสมอ
+        ถ้าข้อมูลไม่พอ AI จะบอกตรง ๆ ว่า "ต้องตรวจสอบเพิ่ม" แทนที่จะเดา
+      </div>
+    </section>
+
+    <!-- ── 3. ข้อควรรู้ ── -->
+    <section class="guide-section" id="notes">
+      <div class="section-title">ข้อควรรู้</div>
+      <div class="note-list">
+        <div class="note-card">
+          <strong>📌 เป็นการประเมินเบื้องต้น</strong>
+          ผลลัพธ์ไม่ใช่การรับรองสิทธิอย่างเป็นทางการ ควรนำไปยืนยันกับหน่วยงานเจ้าของสิทธิอีกครั้ง
+        </div>
+        <div class="note-card">
+          <strong>🔒 ไม่ต้องใส่ข้อมูลระบุตัวตน</strong>
+          ไม่ต้องพิมพ์ชื่อ นามสกุล เลขบัตรประชาชน หรือเบอร์โทร ระบบใช้แค่สถานะทั่วไปก็พอ
+        </div>
+        <div class="note-card">
+          <strong>📚 ครอบคลุม 8 สิทธิหลัก</strong>
+          เบี้ยผู้สูงอายุ เบี้ยความพิการ บัตรสวัสดิการแห่งรัฐ ประกันสังคม ม.33 ม.39 ม.40
+          เงินอุดหนุนเด็กแรกเกิด และบัตรทอง ฐานข้อมูลยังอยู่ระหว่างเพิ่มเติม
+        </div>
+        <div class="note-card">
+          <strong>✍️ พิมพ์ให้ชัด ผลจะแม่น</strong>
+          ถ้าพิมพ์สั้นเกินไป หรือไม่เกี่ยวกับสวัสดิการ ระบบอาจขอให้ระบุข้อมูลเพิ่ม
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 4. คำถามที่พบบ่อย ── -->
+    <section class="guide-section faq" id="faq">
+      <div class="section-title">คำถามที่พบบ่อย</div>
+
+      <details>
+        <summary>ต้องพิมพ์เป็นรูปแบบไหน</summary>
+        <p>พิมพ์แบบภาษาพูดได้เลย ไม่ต้องเรียงหัวข้อ ไม่ต้องเว้นวรรคเป๊ะ เช่น "อายุ 62 ทำงานโรงงาน มีประกันสังคม ลูกอายุ 3 ขวบ" ก็ใช้ได้</p>
+      </details>
+
+      <details>
+        <summary>ทำไมผลบอกว่า "ต้องตรวจสอบเพิ่ม" เยอะ</summary>
+        <p>เพราะข้อมูลที่ให้มายังไม่พอให้ตัดสินได้ เช่น ไม่ได้บอกรายได้ หรือไม่ได้บอกเรื่องประกันสังคม ลองดูหัวข้อ "ข้อมูลที่ต้องตรวจเพิ่ม" ในแต่ละการ์ด แล้วกด "ตรวจสอบอีกครั้ง" เพื่อเพิ่มข้อมูลเหล่านั้น</p>
+      </details>
+
+      <details>
+        <summary>ระบบบอกว่าข้อความ "ไม่อยู่ในขอบเขต" หมายความว่าอะไร</summary>
+        <p>AI มองว่าข้อความนั้นไม่ได้พูดถึงสถานะที่เกี่ยวกับสวัสดิการรัฐ หรืออาจพิมพ์ผิดมาก ลองเล่าใหม่โดยใส่ข้อมูลอย่าง อายุ อาชีพ รายได้ หรือประกันสังคม</p>
+      </details>
+
+      <details>
+        <summary>AI ตอบผิดได้ไหม</summary>
+        <p>เป็นไปได้ AI อาจตีความข้อความคลาดเคลื่อน หรือข้อมูลสิทธิในระบบอาจยังไม่อัปเดตตามประกาศล่าสุด จึงควรใช้ผลเป็นแนวทางเบื้องต้น และยืนยันกับหน่วยงานตามช่องทางติดต่อที่แสดงในแต่ละสิทธิ</p>
+      </details>
+
+      <details>
+        <summary>รอนานแล้วยังไม่ขึ้นผล ทำยังไง</summary>
+        <p>บางครั้งเซิร์ฟเวอร์อาจใช้เวลาเริ่มทำงานสักครู่ ถ้านานเกิน 1 นาที ระบบจะแจ้งเตือน ให้กด "ตรวจสอบอีกครั้ง" แล้วลองส่งใหม่</p>
+      </details>
+    </section>
+
+  </div><!-- /.content-area -->
+
+  <div class="footer-actions">
+    <a class="btn-action secondary" href="index.html">กลับหน้าแรก</a>
+    <a class="btn-action primary" href="input.html">เริ่มต้นใช้งาน</a>
+  </div>
+
+</body>
+</html>
